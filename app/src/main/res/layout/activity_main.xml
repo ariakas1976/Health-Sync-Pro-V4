@@ -1,31 +1,193 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:fillViewport="true">
- <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="⌁ Health Sync Pro" android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:paddingTop="8dp"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Intervals.icu → Runalyze / Strava" android:textColor="@color/neon_green" android:textSize="15sp" android:paddingTop="4dp" android:paddingBottom="16dp"/>
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:layout_marginBottom="14dp">
-   <TextView style="@style/CardTitle" android:text="Conexiones"/>
-   <TextView style="@style/Subtitle" android:text="Tus credenciales se guardan en este dispositivo" android:paddingBottom="6dp"/>
-   <EditText android:id="@+id/intervals" style="@style/NeonInput" android:hint="Intervals API Key" android:inputType="textPassword"/>
-   <EditText android:id="@+id/runalyze" style="@style/NeonInput" android:hint="Runalyze Personal API Token" android:inputType="textPassword"/>
-   <EditText android:id="@+id/clientId" style="@style/NeonInput" android:hint="Strava Client ID" android:inputType="number"/>
-   <EditText android:id="@+id/clientSecret" style="@style/NeonInput" android:hint="Strava Client Secret" android:inputType="textPassword"/>
-   <EditText android:id="@+id/refreshToken" style="@style/NeonInput" android:hint="Strava Refresh Token" android:inputType="textPassword"/>
-   <Button android:id="@+id/save" style="@style/OutlineAction" android:text="GUARDAR CLAVES"/>
-   <Button android:id="@+id/test" style="@style/OutlineAction" android:text="PROBAR CONEXIONES"/>
-  </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:layout_marginBottom="14dp">
-   <TextView style="@style/CardTitle" android:text="Sincronización histórica"/>
-   <TextView style="@style/Subtitle" android:text="Rango desde hoy hacia atrás (1–90 días)"/>
-   <EditText android:id="@+id/days" style="@style/NeonInput" android:hint="Días" android:inputType="number" android:text="14"/>
-   <Button android:id="@+id/sync" android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="14dp" android:background="@drawable/gradient_button" android:text="SINCRONIZAR AHORA" android:textColor="#07131A" android:textStyle="bold" android:textSize="16sp"/>
-  </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Health Sync Pro V4"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="16dp" />
 
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/card_bg" android:layout_marginBottom="14dp">
-   <TextView style="@style/CardTitle" android:text="Estado en tiempo real"/>
-   <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="12dp" android:max="100" android:progressDrawable="@drawable/progress_horizontal" android:layout_marginTop="14dp"/>
-   <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Listo para sincronizar" android:textColor="@color/text_secondary" android:textSize="14sp" android:textIsSelectable="true" android:fontFamily="monospace" android:paddingTop="14dp" android:minHeight="110dp"/>
-  </LinearLayout>
- </LinearLayout>
+        <EditText
+            android:id="@+id/intervals"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Intervals API Key" />
+
+        <EditText
+            android:id="@+id/runalyze"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Runalyze Token" />
+
+        <EditText
+            android:id="@+id/clientId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Strava Client ID" />
+
+        <EditText
+            android:id="@+id/clientSecret"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Strava Client Secret" />
+
+        <EditText
+            android:id="@+id/refreshToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Strava Refresh Token" />
+
+        <EditText
+            android:id="@+id/days"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:hint="Días a sincronizar (1-3650)" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Destinos"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp" />
+
+        <Switch
+            android:id="@+id/useStrava"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actividades → Strava" />
+
+        <Switch
+            android:id="@+id/useRunalyzeActivities"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actividades → Runalyze" />
+
+        <Switch
+            android:id="@+id/useRunalyzeHealth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Salud → Runalyze" />
+
+        <Switch
+            android:id="@+id/useDrive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="FIT → Google Drive" />
+
+        <Button
+            android:id="@+id/pickDrive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Seleccionar carpeta Drive" />
+
+        <TextView
+            android:id="@+id/driveUri"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="12sp"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actividades"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
+
+        <ProgressBar
+            android:id="@+id/activitiesProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100" />
+
+        <TextView
+            android:id="@+id/activitiesPercent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0%" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Salud"
+            android:textStyle="bold"
+            android:paddingTop="12dp" />
+
+        <ProgressBar
+            android:id="@+id/healthProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100" />
+
+        <TextView
+            android:id="@+id/healthPercent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0%" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Último resumen"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:paddingTop="16dp" />
+
+        <TextView
+            android:id="@+id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp" />
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="8dp"
+            android:text="" />
+
+        <Button
+            android:id="@+id/save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Guardar configuración" />
+
+        <Button
+            android:id="@+id/test"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Probar conexiones" />
+
+        <Button
+            android:id="@+id/sync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sincronizar ahora" />
+
+        <Button
+            android:id="@+id/logs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ver registros" />
+
+    </LinearLayout>
+
 </ScrollView>
