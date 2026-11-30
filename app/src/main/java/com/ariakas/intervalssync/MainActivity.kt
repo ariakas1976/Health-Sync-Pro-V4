@@ -123,23 +123,15 @@ class MainActivity : AppCompatActivity() {
         binding.refreshToken.setText(k.refreshToken)
         binding.days.setText(k.days.toString())
 
-        binding.useStrava.isChecked =
-            o.strava
-
+        binding.useStrava.isChecked = o.strava
         binding.useRunalyzeActivities.isChecked =
             o.runalyzeActivities
-
         binding.useRunalyzeHealth.isChecked =
             o.runalyzeHealth
+        binding.useDrive.isChecked = o.drive
 
-        binding.useDrive.isChecked =
-            o.drive
-
-        binding.driveUri.text =
-            o.driveUri
-
-        binding.summary.text =
-            prefs.summary()
+        binding.driveUri.text = o.driveUri
+        binding.summary.text = prefs.summary()
     }
 
     private fun testConnections(k: Keys) {
@@ -166,7 +158,10 @@ class MainActivity : AppCompatActivity() {
 
         try {
             RunalyzeApi(k.runalyze).test()
-            show("✅ Runalyze conectado", true)
+            show(
+                "✅ Runalyze conectado",
+                true
+            )
         } catch (e: Exception) {
             show(
                 "❌ Runalyze falla: ${e.message}",
@@ -186,9 +181,11 @@ class MainActivity : AppCompatActivity() {
             !options.runalyzeHealth &&
             !options.drive
         ) {
+
             show(
                 "❌ Selecciona al menos un destino"
             )
+
             return
         }
 
@@ -205,6 +202,7 @@ class MainActivity : AppCompatActivity() {
 
             val result =
                 SyncManager(
+                    this,
                     keys,
                     options,
                     SyncStore(this),
@@ -238,27 +236,23 @@ class MainActivity : AppCompatActivity() {
                     }
                 }.run()
 
-            val a = result.activities
-            val h = result.health
-
             val summary =
                 """
                 Actividades
-                ✓ ${a.sent} enviadas
-                ⚠ ${a.skipped} omitidas
-                ✗ ${a.errors} errores
+                ✓ ${result.activities.sent} enviadas
+                ⚠ ${result.activities.skipped} omitidas
+                ✗ ${result.activities.errors} errores
 
                 Salud
-                ✓ ${h.sent} enviadas
-                ⚠ ${h.skipped} omitidas
-                ✗ ${h.errors} errores
+                ✓ ${result.health.sent} enviadas
+                ⚠ ${result.health.skipped} omitidas
+                ✗ ${result.health.errors} errores
                 """.trimIndent()
 
             prefs.saveSummary(summary)
 
             runOnUiThread {
-                binding.summary.text =
-                    summary
+                binding.summary.text = summary
             }
 
             logs.add("Fin sincronización")
@@ -275,8 +269,10 @@ class MainActivity : AppCompatActivity() {
         show("Trabajando…")
 
         thread {
+
             try {
                 action()
+
             } catch (e: Exception) {
 
                 show(
