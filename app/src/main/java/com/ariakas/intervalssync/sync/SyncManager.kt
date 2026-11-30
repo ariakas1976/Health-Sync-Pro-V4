@@ -1,5 +1,6 @@
 package com.ariakas.intervalssync.sync
 
+import android.content.Context
 import com.ariakas.intervalssync.model.HttpFailure
 import com.ariakas.intervalssync.model.Keys
 import com.ariakas.intervalssync.model.SyncOptions
@@ -7,6 +8,7 @@ import com.ariakas.intervalssync.model.Totals
 import com.ariakas.intervalssync.network.IntervalsApi
 import com.ariakas.intervalssync.network.RunalyzeApi
 import com.ariakas.intervalssync.network.StravaApi
+import com.ariakas.intervalssync.storage.DriveExporter
 import com.ariakas.intervalssync.storage.SyncStore
 import java.time.LocalDate
 
@@ -16,6 +18,7 @@ data class SyncResult(
 )
 
 class SyncManager(
+    private val context: Context,
     private val keys: Keys,
     private val options: SyncOptions,
     private val store: SyncStore,
@@ -166,12 +169,27 @@ class SyncManager(
 
             if (options.drive) {
 
-                log(
-                    "📁 Drive pendiente: ${activity.name}"
-                )
+                try {
 
-                // Se añadirá posteriormente
-                // DriveExporter.kt
+                    DriveExporter(context)
+                        .saveFit(
+                            options.driveUri,
+                            "${activity.id}.fit",
+                            file
+                        )
+
+                    log(
+                        "✅ Drive: ${activity.name}"
+                    )
+
+                } catch (e: Exception) {
+
+                    activityTotals.errors++
+
+                    log(
+                        "❌ Drive: ${e.message}"
+                    )
+                }
             }
         }
 
@@ -183,8 +201,9 @@ class SyncManager(
 
         val healthTotals = Totals()
 
-        // Temporalmente desactivado
-        // porque WellnessMapper no existe
+        // Temporalmente desactivado hasta rehacer
+        // el mapeo Wellness -> Runalyze
+
         progress(
             "health",
             0,
