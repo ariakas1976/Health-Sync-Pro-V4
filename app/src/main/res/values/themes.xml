@@ -1,0 +1,8 @@
+<resources>
+ <style name="Theme.IntervalsSync" parent="Theme.Material3.Dark.NoActionBar">
+  <item name="colorPrimary">@color/neon_green</item><item name="colorSecondary">@color/electric_blue</item>
+  <item name="android:fontFamily">sans</item><item name="android:windowBackground">@color/bg</item>
+  <item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item>
+  <item name="android:windowLightStatusBar">false</item>
+ </style>
+</resources>
