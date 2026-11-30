@@ -28,7 +28,6 @@
             android:typeface="monospace"
             android:textSize="12sp"
             android:padding="8dp" />
-
     </ScrollView>
 
     <Button
