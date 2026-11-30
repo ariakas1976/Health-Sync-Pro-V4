@@ -1,6 +1,7 @@
 package com.ariakas.intervalssync.sync
 
 import android.content.Context
+import com.ariakas.intervalssync.model.HealthJob
 import com.ariakas.intervalssync.model.HttpFailure
 import com.ariakas.intervalssync.model.Keys
 import com.ariakas.intervalssync.model.SyncOptions
@@ -199,16 +200,80 @@ class SyncManager(
             activities.size
         )
 
+        val jobs = mutableListOf<HealthJob>()
+
+        val wellness =
+            intervals.wellness(
+                start,
+                end
+            )
+
+        for (i in 0 until wellness.length()) {
+
+            val item =
+                wellness.optJSONObject(i)
+                    ?: continue
+
+            jobs.addAll(
+                WellnessMapper.map(item)
+            )
+        }
+
         val healthTotals = Totals()
 
-        // Temporalmente desactivado hasta rehacer
-        // el mapeo Wellness -> Runalyze
+        if (options.runalyzeHealth) {
 
-        progress(
-            "health",
-            0,
-            0
-        )
+            jobs.forEachIndexed { index, job ->
+
+                progress(
+                    "health",
+                    index + 1,
+                    jobs.size
+                )
+
+                log(
+                    "Salud ${index + 1}/${jobs.size}"
+                )
+
+                val key =
+                    "health|${job.date}|${job.endpoint}"
+
+                if (store.isDone(key)) {
+
+                    healthTotals.skipped++
+                    return@forEachIndexed
+                }
+
+                try {
+
+                    val duplicate =
+                        runalyze.postHealth(
+                            job.endpoint,
+                            job.payload
+                        )
+
+                    store.markDone(key)
+
+                    if (duplicate)
+                        healthTotals.skipped++
+                    else
+                        healthTotals.sent++
+
+                } catch (e: Exception) {
+
+                    healthTotals.errors++
+
+                    log(
+                        diagnostic(
+                            job.date,
+                            job.endpoint,
+                            e,
+                            job.payload
+                        )
+                    )
+                }
+            }
+        }
 
         return SyncResult(
             activities = activityTotals,
