@@ -1,6 +1,5 @@
 package com.ariakas.intervalssync.sync
 
-import com.ariakas.intervalssync.model.HealthJob
 import com.ariakas.intervalssync.model.HttpFailure
 import com.ariakas.intervalssync.model.Keys
 import com.ariakas.intervalssync.model.SyncOptions
@@ -8,7 +7,6 @@ import com.ariakas.intervalssync.model.Totals
 import com.ariakas.intervalssync.network.IntervalsApi
 import com.ariakas.intervalssync.network.RunalyzeApi
 import com.ariakas.intervalssync.network.StravaApi
-import com.ariakas.intervalssync.network.WellnessMapper
 import com.ariakas.intervalssync.storage.SyncStore
 import java.time.LocalDate
 
@@ -33,9 +31,7 @@ class SyncManager(
 
         val end = LocalDate.now()
         val start =
-            end.minusDays(
-                keys.days.toLong() - 1
-            )
+            end.minusDays(keys.days.toLong() - 1)
 
         val intervals =
             IntervalsApi(keys.intervals)
@@ -46,8 +42,7 @@ class SyncManager(
         val strava =
             StravaApi(keys)
 
-        val activityTotals =
-            Totals()
+        val activityTotals = Totals()
 
         val activities =
             intervals.activities(
@@ -56,17 +51,10 @@ class SyncManager(
             )
 
         val accessToken =
-            try {
-                if (options.strava)
-                    strava.accessToken()
-                else
-                    ""
-            } catch (e: Exception) {
-                log(
-                    "❌ Error obteniendo token Strava: ${e.message}"
-                )
+            if (options.strava)
+                strava.accessToken()
+            else
                 ""
-            }
 
         activities.forEachIndexed { index, activity ->
 
@@ -128,12 +116,13 @@ class SyncManager(
                                 activity.id,
                                 "strava",
                                 e,
-                                "FIT (${file.size} bytes)"
+                                null
                             )
                         )
                     }
 
                 } else {
+
                     activityTotals.skipped++
                 }
             }
@@ -170,6 +159,7 @@ class SyncManager(
                     }
 
                 } else {
+
                     activityTotals.skipped++
                 }
             }
@@ -177,88 +167,11 @@ class SyncManager(
             if (options.drive) {
 
                 log(
-                    "ℹ Actividad ${activity.name} preparada para Drive"
+                    "📁 Drive pendiente: ${activity.name}"
                 )
 
-                // La exportación real se añadirá
-                // cuando creemos DriveExporter.kt
-            }
-        }
-
-        val jobs =
-            mutableListOf<HealthJob>()
-
-        val wellness =
-            intervals.wellness(
-                start,
-                end
-            )
-
-        for (i in 0 until wellness.length()) {
-
-            val item =
-                wellness.optJSONObject(i)
-                    ?: continue
-
-            jobs.addAll(
-                WellnessMapper.map(item)
-            )
-        }
-
-        val healthTotals =
-            Totals()
-
-        if (options.runalyzeHealth) {
-
-            jobs.forEachIndexed { index, job ->
-
-                progress(
-                    "health",
-                    index + 1,
-                    jobs.size
-                )
-
-                log(
-                    "Salud ${index + 1}/${jobs.size}"
-                )
-
-                val key =
-                    "health|${job.date}|${job.endpoint}"
-
-                if (store.isDone(key)) {
-
-                    healthTotals.skipped++
-                    return@forEachIndexed
-                }
-
-                try {
-
-                    val duplicate =
-                        runalyze.postHealth(
-                            job.endpoint,
-                            job.payload
-                        )
-
-                    store.markDone(key)
-
-                    if (duplicate)
-                        healthTotals.skipped++
-                    else
-                        healthTotals.sent++
-
-                } catch (e: Exception) {
-
-                    healthTotals.errors++
-
-                    log(
-                        diagnostic(
-                            job.date,
-                            job.endpoint,
-                            e,
-                            job.payload
-                        )
-                    )
-                }
+                // Se añadirá posteriormente
+                // DriveExporter.kt
             }
         }
 
@@ -268,10 +181,14 @@ class SyncManager(
             activities.size
         )
 
+        val healthTotals = Totals()
+
+        // Temporalmente desactivado
+        // porque WellnessMapper no existe
         progress(
             "health",
-            jobs.size,
-            jobs.size
+            0,
+            0
         )
 
         return SyncResult(
@@ -290,18 +207,14 @@ class SyncManager(
         return if (error is HttpFailure) {
 
             "❌ $date | $endpoint | HTTP ${error.code} | " +
-                    "${error.response.take(500)} | " +
-                    "Payload: ${
-                        payload
-                            ?: error.sentPayload.orEmpty()
-                    }"
+                "${error.response.take(500)} | Payload: " +
+                "${payload ?: error.sentPayload.orEmpty()}"
 
         } else {
 
             "❌ $date | $endpoint | " +
-                    "${error.javaClass.simpleName}: " +
-                    "${error.message} | " +
-                    "Payload: ${payload.orEmpty()}"
+                "${error.javaClass.simpleName}: ${error.message} | " +
+                "Payload: ${payload.orEmpty()}"
         }
     }
 }
